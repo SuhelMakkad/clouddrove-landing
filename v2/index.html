@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CloudDrove — AI-driven DevOps with senior engineers in the loop</title>
+<meta name="description" content="Enterprise DevOps platform. AI accelerates routine work; senior engineers gate every production change.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-2:#f7f9fc;
+    --bg-3:#eef2f7;
+    --ink:#0A2540;
+    --ink-2:#425466;
+    --ink-3:#6b7c93;
+    --line:#e6ebf1;
+    --line-2:#d0d8e2;
+    --indigo:#635BFF;
+    --indigo-2:#0073e6;
+    --teal:#00d4b5;
+    --warn:#FF7D54;
+    --pos:#3ECF8E;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block;max-width:100%}
+  ::selection{background:var(--indigo);color:#fff}
+
+  .shell{max-width:1200px;margin:0 auto;padding:0 clamp(20px,3vw,40px)}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.01em}
+
+  /* gradient blob backdrop in hero */
+  .hero-bg{
+    position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  }
+  .hero-bg::before{
+    content:"";position:absolute;width:1400px;height:700px;top:-200px;left:50%;transform:translateX(-50%);
+    background:
+      radial-gradient(closest-side at 30% 50%, rgba(99,91,255,.18), transparent 70%),
+      radial-gradient(closest-side at 70% 60%, rgba(0,212,181,.18), transparent 70%),
+      radial-gradient(closest-side at 50% 30%, rgba(0,115,230,.12), transparent 70%);
+    filter:blur(10px);
+  }
+
+  /* ── nav ────────────────────────────────────────────────── */
+  nav.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line)}
+  nav.top .row{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+  .brand svg{width:28px;height:28px}
+  .brand b{font-size:17px;letter-spacing:-.01em}
+  .nav-links{display:none;gap:28px;font-size:14px;font-weight:500;color:var(--ink-2)}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-cta{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+    transition:background .25s, transform .25s;
+  }
+  .nav-cta:hover{background:var(--indigo);transform:translateY(-1px)}
+  @media(min-width:880px){.nav-links{display:flex}}
+
+  /* ── hero ───────────────────────────────────────────────── */
+  .hero{position:relative;padding:clamp(72px,9vw,140px) 0 clamp(48px,7vw,100px);overflow:hidden}
+  .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr;gap:48px;align-items:start}
+  @media(min-width:1024px){.hero-grid{grid-template-columns:1fr 1fr;gap:64px;align-items:center}}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px;
+    font-size:12.5px;font-weight:500;color:var(--ink-2);
+    box-shadow: 0 1px 0 rgba(10,37,64,.04);
+  }
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px rgba(62,207,142,.18)}
+  h1.lead{
+    font-family:'Inter',sans-serif;font-weight:600;
+    font-size:clamp(40px,5.8vw,68px);line-height:1.04;letter-spacing:-.025em;color:var(--ink);margin:18px 0 0;
+  }
+  h1.lead .grad{
+    background:linear-gradient(95deg,#635BFF 0%, #0073e6 40%, #00d4b5 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .lede{color:var(--ink-2);font-size:clamp(16px,1.3vw,18.5px);line-height:1.55;max-width:54ch;margin-top:18px}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:8px;font-size:14px;font-weight:600;letter-spacing:-.005em;
+    transition:transform .2s, box-shadow .2s, background .2s, color .2s;border:1px solid transparent;
+  }
+  .btn-primary{background:var(--ink);color:#fff;box-shadow:0 1px 0 rgba(10,37,64,.04), 0 6px 14px rgba(10,37,64,.16)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(10,37,64,.22)}
+  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
+  .btn-ghost:hover{background:var(--bg-2);border-color:var(--ink-3)}
+  .btn::after{content:"→";transition:transform .2s}
+  .btn:hover::after{transform:translateX(3px)}
+
+  .hero-trust{margin-top:36px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 28px;max-width:540px}
+  @media(min-width:520px){.hero-trust{grid-template-columns:repeat(4,1fr)}}
+  .hero-trust div{display:flex;flex-direction:column;gap:4px}
+  .hero-trust b{font-size:22px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+  .hero-trust span{font-size:12px;color:var(--ink-3);font-weight:500}
+
+  /* product UI mockup */
+  .ui-card{
+    position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow: 0 1px 0 rgba(10,37,64,.04), 0 24px 60px -16px rgba(10,37,64,.18), 0 8px 24px -8px rgba(10,37,64,.08);
+  }
+  .ui-card .winbar{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-2);
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-3);
+  }
+  .ui-card .winbar .dots{display:flex;gap:5px}
+  .ui-card .winbar .dots i{width:9px;height:9px;border-radius:50%;background:var(--line-2)}
+  .ui-card .winbar .dots i:nth-child(1){background:#FF6058}
+  .ui-card .winbar .dots i:nth-child(2){background:#FFBD2E}
+  .ui-card .winbar .dots i:nth-child(3){background:#28C941}
+  .ui-card .winbar .path{margin-left:8px}
+  .ui-card .winbar .path b{color:var(--ink-2);font-weight:500}
+  .ui-card .winbody{display:grid;grid-template-columns:1fr;gap:0}
+  @media(min-width:560px){.ui-card .winbody{grid-template-columns:170px 1fr}}
+  .ui-side{padding:14px;background:var(--bg-2);border-right:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+  .ui-side h6{margin:0 0 8px;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+  .ui-side ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:4px}
+  .ui-side li{padding:6px 8px;border-radius:6px;display:flex;align-items:center;gap:8px;font-weight:500}
+  .ui-side li.act{background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(10,37,64,.04)}
+  .ui-side li .d{width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+  .ui-side li.act .d{background:var(--indigo)}
+  .ui-main{padding:18px 20px 20px}
+  .ui-main h5{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--ink)}
+  .ui-main p{margin:0 0 14px;font-size:12.5px;color:var(--ink-3)}
+  .ui-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .ui-stat{padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .ui-stat span{font-size:10.5px;color:var(--ink-3);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+  .ui-stat b{display:block;font-size:18px;font-weight:600;letter-spacing:-.015em;color:var(--ink);margin-top:2px}
+  .ui-stat em{font-style:normal;font-size:11px;color:var(--pos);font-weight:500;margin-left:4px}
+  .ui-stat.neg em{color:var(--warn)}
+  .ui-chart{height:88px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;position:relative;overflow:hidden}
+  .ui-chart svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+  .ui-row{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+  .ui-row .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--pos)}
+  .ui-row .pill i{width:6px;height:6px;border-radius:50%;background:var(--pos)}
+  .ui-row b{font-weight:500;color:var(--ink)}
+
+  /* small logos under product card */
+  .logo-row{margin-top:32px;padding:18px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:28px;justify-content:center;opacity:.8}
+  .logo-row span{font-family:'Inter',sans-serif;font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--ink-3)}
+
+  /* ── section base ──────────────────────────────────────── */
+  section{position:relative;padding:clamp(64px,8vw,112px) 0;border-top:1px solid var(--line)}
+  .section-head{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:48px;text-align:center;justify-items:center}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;background:var(--bg-2);border:1px solid var(--line);
+    padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--indigo);letter-spacing:.01em;
+  }
+  h2{
+    font-family:'Inter',sans-serif;font-weight:600;
+    font-size:clamp(30px,3.8vw,46px);line-height:1.08;letter-spacing:-.022em;color:var(--ink);margin:6px 0 0;
+    max-width:22ch;
+  }
+  .sec-lede{color:var(--ink-2);font-size:clamp(15px,1.3vw,17.5px);line-height:1.55;max-width:60ch;margin:0 auto}
+
+  /* ── how we work ───────────────────────────────────────── */
+  .how-grid{display:grid;grid-template-columns:1fr;gap:24px}
+  @media(min-width:880px){.how-grid{grid-template-columns:1fr 1fr;gap:28px}}
+  .how-card{
+    border:1px solid var(--line);border-radius:14px;background:#fff;padding:32px;position:relative;overflow:hidden;
+    box-shadow:0 1px 0 rgba(10,37,64,.04);
+  }
+  .how-card.dark{background:linear-gradient(180deg,#0A2540 0%, #102a4b 100%);color:#fff;border-color:#102a4b}
+  .how-card .row-top{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+  .how-card.dark .row-top{color:rgba(255,255,255,.7)}
+  .how-card .row-top i{width:8px;height:8px;border-radius:50%;background:var(--indigo)}
+  .how-card.dark .row-top i{background:var(--teal)}
+  .how-card h3{font-family:'Inter',sans-serif;font-weight:600;font-size:24px;letter-spacing:-.015em;margin:14px 0 6px;color:inherit}
+  .how-card .pct{display:flex;align-items:baseline;gap:8px;margin:18px 0 12px}
+  .how-card .pct b{font-size:64px;font-weight:600;letter-spacing:-.025em;color:var(--indigo);line-height:1}
+  .how-card.dark .pct b{color:var(--teal)}
+  .how-card .pct span{font-size:14px;color:var(--ink-3)}
+  .how-card.dark .pct span{color:rgba(255,255,255,.65)}
+  .how-card p{margin:0;color:var(--ink-2);max-width:42ch}
+  .how-card.dark p{color:rgba(255,255,255,.78)}
+  .how-card ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:14.5px}
+  .how-card ul li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;color:var(--ink-2)}
+  .how-card.dark ul li{color:rgba(255,255,255,.85)}
+  .how-card ul li svg{width:18px;height:18px;color:var(--indigo);margin-top:1px}
+  .how-card.dark ul li svg{color:var(--teal)}
+
+  /* ── services ──────────────────────────────────────────── */
+  .svc-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:32px}
+  .svc-tabs span{padding:8px 16px;background:var(--bg-2);border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2)}
+  .svc-group{margin-bottom:32px}
+  .svc-group h3{font-family:'Inter',sans-serif;font-weight:600;font-size:18px;letter-spacing:-.01em;margin:0 0 16px;display:flex;align-items:baseline;gap:12px;color:var(--ink)}
+  .svc-group h3 .l{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--indigo);text-transform:uppercase;letter-spacing:.12em}
+  .svc-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:680px){.svc-grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.svc-grid{grid-template-columns:repeat(3,1fr)}}
+  .svc{
+    border:1px solid var(--line);border-radius:12px;background:#fff;padding:22px;
+    transition:border-color .25s, transform .25s, box-shadow .25s;position:relative;
+  }
+  .svc:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:0 14px 36px -16px rgba(10,37,64,.18)}
+  .svc .ico{width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,#eef2ff 0%, #e6e8ff 100%);display:grid;place-items:center;color:var(--indigo);margin-bottom:14px}
+  .svc h4{font-family:'Inter',sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin:0 0 4px}
+  .svc p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.55}
+  .svc .meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-3);display:flex;justify-content:space-between}
+
+  /* ── cases ─────────────────────────────────────────────── */
+  .cases{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:880px){.cases{grid-template-columns:repeat(3,1fr)}}
+  .case{
+    border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;
+    box-shadow:0 1px 0 rgba(10,37,64,.04);display:flex;flex-direction:column;
+  }
+  .case .chart{height:160px;border-bottom:1px solid var(--line);position:relative;background:linear-gradient(180deg,#f7f9fc 0%, #fff 100%)}
+  .case .chart svg{position:absolute;inset:0;width:100%;height:100%}
+  .case .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:6px}
+  .case .tag{font-size:11.5px;font-weight:600;color:var(--indigo);letter-spacing:.04em;text-transform:uppercase}
+  .case .stat{font-size:54px;font-weight:600;letter-spacing:-.025em;color:var(--ink);line-height:1;margin:8px 0 2px}
+  .case .stat span{font-size:18px;color:var(--ink-3);font-weight:500}
+  .case h4{font-family:'Inter',sans-serif;font-weight:600;font-size:18px;letter-spacing:-.01em;color:var(--ink);margin:6px 0 0}
+  .case p{margin:6px 0 0;color:var(--ink-2);font-size:14px;max-width:38ch}
+
+  /* ── tools ─────────────────────────────────────────────── */
+  .tools{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:680px){.tools{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.tools{grid-template-columns:repeat(4,1fr)}}
+  .tool{
+    border:1px solid var(--line);border-radius:12px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:8px;
+    transition:border-color .25s, transform .25s;
+  }
+  .tool:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .tool .ico{width:40px;height:40px;border-radius:10px;background:var(--bg-2);display:grid;place-items:center;color:var(--ink-2)}
+  .tool h4{font-family:'Inter',sans-serif;font-weight:600;font-size:17px;margin:8px 0 4px;color:var(--ink);letter-spacing:-.01em}
+  .tool p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.55}
+  .tool .pill{margin-top:auto;padding:5px 10px;background:var(--bg-2);border:1px solid var(--line);border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);letter-spacing:.04em;align-self:start}
+
+  /* ── industries ────────────────────────────────────────── */
+  .ind-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:680px){.ind-grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.ind-grid{grid-template-columns:repeat(4,1fr)}}
+  .ind{
+    border:1px solid var(--line);border-radius:12px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:10px;
+    min-height:200px;
+  }
+  .ind .ico{width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#eef2ff 0%, #e6e8ff 100%);display:grid;place-items:center;color:var(--indigo)}
+  .ind h4{font-family:'Inter',sans-serif;font-weight:600;font-size:17px;color:var(--ink);margin:0;letter-spacing:-.01em}
+  .ind p{margin:0;color:var(--ink-2);font-size:14px}
+  .ind small{margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.04em}
+
+  /* ── quotes ────────────────────────────────────────────── */
+  .quotes{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:880px){.quotes{grid-template-columns:repeat(3,1fr)}}
+  .quote{
+    border:1px solid var(--line);border-radius:14px;background:#fff;padding:26px 24px;display:flex;flex-direction:column;gap:14px;
+    position:relative;box-shadow:0 1px 0 rgba(10,37,64,.04);
+  }
+  .quote .stars{color:var(--indigo);font-size:14px;letter-spacing:.18em}
+  .quote p{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink);font-weight:500;letter-spacing:-.005em}
+  .quote .who{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+  .quote .who .ph{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--teal));display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px}
+  .quote .who b{font-weight:600;color:var(--ink);font-size:14px}
+  .quote .who small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+
+  /* ── process ───────────────────────────────────────────── */
+  .process{display:grid;grid-template-columns:1fr;gap:14px;position:relative}
+  @media(min-width:680px){.process{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.process{grid-template-columns:repeat(3,1fr)}}
+  .step{
+    border:1px solid var(--line);border-radius:12px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:8px;position:relative;
+  }
+  .step .num{
+    width:36px;height:36px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);
+    display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px;color:var(--indigo);
+  }
+  .step h4{font-family:'Inter',sans-serif;font-weight:600;font-size:18px;margin:10px 0 4px;color:var(--ink);letter-spacing:-.01em}
+  .step p{margin:0;color:var(--ink-2);font-size:14px;max-width:34ch}
+
+  /* ── final ─────────────────────────────────────────────── */
+  .final{position:relative;overflow:hidden}
+  .final::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(closest-side at 25% 50%, rgba(99,91,255,.10), transparent 70%),
+      radial-gradient(closest-side at 75% 50%, rgba(0,212,181,.10), transparent 70%);
+    z-index:0;
+  }
+  .final-card{
+    position:relative;z-index:1;
+    background:linear-gradient(180deg,#0A2540 0%, #112b50 100%);color:#fff;
+    border-radius:18px;padding:clamp(40px,5vw,72px);text-align:center;
+    box-shadow:0 24px 60px -16px rgba(10,37,64,.4);
+  }
+  .final-card h2{color:#fff;margin:14px auto 0;max-width:24ch}
+  .final-card h2 .grad{background:linear-gradient(95deg,#a5a0ff 0%, #4dffe0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .final-card .sec-lede{color:rgba(255,255,255,.78);margin:18px auto 0}
+  .final-card .hero-ctas{justify-content:center;margin-top:28px}
+  .final-card .btn-primary{background:#fff;color:var(--ink)}
+  .final-card .btn-primary:hover{background:var(--teal);color:var(--ink)}
+  .final-card .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+  .final-card .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+
+  /* ── footer ────────────────────────────────────────────── */
+  footer{padding:56px 0 40px;border-top:1px solid var(--line);background:var(--bg)}
+  .foot-grid{display:grid;grid-template-columns:1fr;gap:28px}
+  @media(min-width:760px){.foot-grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+  .foot-grid h5{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+  .foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;color:var(--ink-2);font-size:14px}
+  .foot-grid ul a:hover{color:var(--indigo)}
+  .copy{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────────── -->
+<nav class="top">
+  <div class="shell row">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" fill="none">
+        <defs><linearGradient id="lg1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#635BFF"/><stop offset="1" stop-color="#00d4b5"/></linearGradient></defs>
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="url(#lg1)"/>
+        <path d="M9 17 L14 22 L23 11" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <b>CloudDrove</b>
+    </a>
+    <div class="nav-links">
+      <a href="#how">Platform</a>
+      <a href="#services">Services</a>
+      <a href="#cases">Customers</a>
+      <a href="#tools">Open source</a>
+      <a href="#process">Pricing</a>
+    </div>
+    <a class="nav-cta" href="#final">Talk to sales →</a>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────────────── -->
+<header id="top" class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="shell hero-grid">
+    <div>
+      <span class="eyebrow"><i></i>SOC 2 · HIPAA · PCI-aligned</span>
+      <h1 class="lead">Ship infrastructure your team can <span class="grad">actually trust.</span></h1>
+      <p class="lede">CloudDrove is the DevOps platform that pairs AI velocity with senior-engineer accountability. We automate the 80% of infrastructure work that's routine — and put a named engineer on every production change. Faster delivery. Fewer rollbacks. Audit-ready by default.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#final">Talk to sales</a>
+        <a class="btn btn-ghost" href="#cases">See customer outcomes</a>
+      </div>
+      <div class="hero-trust">
+        <div><b>4.9★</b><span>Clutch · 5 reviews</span></div>
+        <div><b>200+</b><span>Terraform modules</span></div>
+        <div><b>1.2k+</b><span>GitHub stars</span></div>
+        <div><b>24×7</b><span>Senior SRE</span></div>
+      </div>
+    </div>
+
+    <div class="ui-card" aria-hidden="true">
+      <div class="winbar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="path"><b>app.clouddrove.com</b> / deploys / api-gateway · prod-eu-west-1</span>
+      </div>
+      <div class="winbody">
+        <aside class="ui-side">
+          <h6>Environments</h6>
+          <ul>
+            <li class="act"><span class="d"></span>prod-eu-west-1</li>
+            <li><span class="d"></span>prod-us-east-1</li>
+            <li><span class="d"></span>staging</li>
+            <li><span class="d"></span>dev</li>
+          </ul>
+          <h6>Services · 11</h6>
+          <ul>
+            <li><span class="d"></span>api-gateway</li>
+            <li><span class="d"></span>orders-svc</li>
+            <li><span class="d"></span>billing-svc</li>
+          </ul>
+        </aside>
+        <div class="ui-main">
+          <h5>Production overview</h5>
+          <p>Last 7 days · senior reviewer: <b style="color:var(--ink)">R. Singh</b></p>
+          <div class="ui-grid">
+            <div class="ui-stat"><span>Uptime</span><b>99.99%<em>+0.04</em></b></div>
+            <div class="ui-stat"><span>Deploys / wk</span><b>342<em>+18%</em></b></div>
+            <div class="ui-stat neg"><span>Change fail</span><b>3.1%<em>-2.4pt</em></b></div>
+          </div>
+          <div class="ui-chart">
+            <svg viewBox="0 0 280 64" preserveAspectRatio="none">
+              <defs><linearGradient id="ch1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#635BFF" stop-opacity=".4"/><stop offset="1" stop-color="#635BFF" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0,44 L20,40 L40,42 L60,32 L80,30 L100,22 L120,26 L140,16 L160,20 L180,12 L200,14 L220,8 L240,12 L260,6 L280,8 L280,64 L0,64 Z" fill="url(#ch1)"/>
+              <path d="M0,44 L20,40 L40,42 L60,32 L80,30 L100,22 L120,26 L140,16 L160,20 L180,12 L200,14 L220,8 L240,12 L260,6 L280,8" stroke="#635BFF" stroke-width="1.6" fill="none"/>
+            </svg>
+          </div>
+          <div class="ui-row">
+            <b>api-gateway · v2026.05</b>
+            <span class="pill"><i></i>signed · senior gate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="shell">
+    <div class="logo-row">
+      <span>AWS</span><span>Azure</span><span>GCP</span><span>Kubernetes</span><span>Terraform</span><span>ArgoCD</span><span>OpenTelemetry</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── HOW WE WORK ─────────────────────────────────────────────────── -->
+<section id="how">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">How the platform works</span>
+      <h2>The right split between machine speed and human judgement.</h2>
+      <p class="sec-lede">AI handles the routine — provisioning, refactors, scaffolding, audits. Senior engineers gate the calls where being wrong costs a quarter, not an afternoon.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="row-top"><i></i>Automated</div>
+        <h3>AI handles the routine</h3>
+        <div class="pct"><b>80%</b><span>of infrastructure work</span></div>
+        <p>The repetitive, well-specified, low-judgement work — completed in minutes instead of weeks.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12 L10 17 L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Terraform scaffolding &amp; refactor</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12 L10 17 L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drift detection &amp; remediation</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12 L10 17 L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>CI/CD pipeline generation</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12 L10 17 L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Cost &amp; security baseline audits</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12 L10 17 L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Documentation &amp; runbooks</li>
+        </ul>
+      </div>
+      <div class="how-card dark">
+        <div class="row-top"><i></i>Human gated</div>
+        <h3>Senior engineers gate the rest</h3>
+        <div class="pct"><b>20%</b><span>of every change set</span></div>
+        <p>The judgement calls — explicitly gated, explicitly signed. Every production change carries a named engineer.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L20 7 V13 C20 18 16 21 12 22 C8 21 4 18 4 13 V7 Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Production change reviews</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L20 7 V13 C20 18 16 21 12 22 C8 21 4 18 4 13 V7 Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Architecture &amp; data-flow decisions</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L20 7 V13 C20 18 16 21 12 22 C8 21 4 18 4 13 V7 Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Compliance reads (SOC 2 · HIPAA · PCI)</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L20 7 V13 C20 18 16 21 12 22 C8 21 4 18 4 13 V7 Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Incident command &amp; rollback strategy</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L20 7 V13 C20 18 16 21 12 22 C8 21 4 18 4 13 V7 Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Reliability ↔ cost trade-offs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ────────────────────────────────────────────────────── -->
+<section id="services">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">Services</span>
+      <h2>Three lanes. Eleven engagements. Always senior-led.</h2>
+      <p class="sec-lede">Mapped to where you are in your platform journey — fixed-scope when you want certainty, retained when you want continuity.</p>
+    </div>
+
+    <div class="svc-tabs"><span>11 services</span><span>4 industries</span><span>5 clouds</span><span>24×7 senior SRE</span></div>
+
+    <div class="svc-group">
+      <h3><span class="l">01 / Assess</span> Find the leaks before you ship</h3>
+      <div class="svc-grid">
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M8 12 L11 15 L16 9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Infrastructure Audit</h4><p>Cost, reliability, architecture review against your real workloads — one short report.</p><div class="meta"><span>A.01</span><span>2 weeks</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 3 L20 7 V13 C20 18 16 21 12 22 C8 21 4 18 4 13 V7 Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 12 L11 15 L16 10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Security Audit</h4><p>CIS, NIST, ISO 27001, SOC 2, HIPAA &amp; PCI-aligned posture review with prioritised remediation.</p><div class="meta"><span>A.02</span><span>3 weeks</span></div></div>
+      </div>
+    </div>
+
+    <div class="svc-group">
+      <h3><span class="l">02 / Build</span> Ship the platform your engineers wanted last quarter</h3>
+      <div class="svc-grid">
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><rect x="3" y="8" width="18" height="11" rx="1.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="4" r="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 5.5 V8 M7 13 H10 M14 13 H17 M7 16 H10 M14 16 H17" stroke="currentColor" stroke-width="1.6"/></svg></div><h4>AI Infrastructure</h4><p>GPU clusters, vLLM, MLOps, LLM observability. Production-grade.</p><div class="meta"><span>B.01</span><span>4–8 weeks</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M3 19 V5 H11 L14 8 H21 V19 Z" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></div><h4>DevOps Consulting</h4><p>Platform strategy &amp; execution led by senior engineers, not consultants.</p><div class="meta"><span>B.02</span><span>retained</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><polygon points="3,20 12,5 21,20" stroke="currentColor" stroke-width="1.8" fill="none"/><polyline points="7,20 12,12 17,20" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></div><h4>Cloud Migration</h4><p>Wave-based, cost-aware migrations across AWS, Azure, GCP, DO &amp; Hetzner.</p><div class="meta"><span>B.03</span><span>2–4 quarters</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><polygon points="12,3 21,7.5 21,16.5 12,21 3,16.5 3,7.5" stroke="currentColor" stroke-width="1.8" fill="none"/><polygon points="12,7 17,10 17,14 12,17 7,14 7,10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></div><h4>Kubernetes</h4><p>EKS / AKS / GKE with GitOps (ArgoCD &amp; Helm). Policy-as-code, golden paths.</p><div class="meta"><span>B.04</span><span>6–12 weeks</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 11 V7 C6 5 8 3 10 3 H14 C16 3 18 5 18 7 V11" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="3" y="11" width="18" height="10" rx="1.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></svg></div><h4>DevSecOps</h4><p>Shift-left security: SAST, DAST, SBOM, image signing, OPA, secrets hygiene.</p><div class="meta"><span>B.05</span><span>6 weeks</span></div></div>
+      </div>
+    </div>
+
+    <div class="svc-group">
+      <h3><span class="l">03 / Run</span> Keep it boring in production</h3>
+      <div class="svc-grid">
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 6 V12 L16 14" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></div><h4>SRE Consulting</h4><p>SLO design, error-budget policy, blameless post-mortems — embedded with your on-call.</p><div class="meta"><span>R.01</span><span>retained</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><polyline points="3,17 8,11 11,14 16,7 21,14" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></div><h4>Observability Engineering</h4><p>Metrics, logs, traces &amp; SLOs your engineers actually look at. OTel-native.</p><div class="meta"><span>R.02</span><span>6–8 weeks</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 3 V5 M12 19 V21 M3 12 H5 M19 12 H21" stroke="currentColor" stroke-width="1.8"/></svg></div><h4>24×7 Managed SRE</h4><p>Follow-the-sun on-call across Canada, India, Ukraine &amp; UAE. Always senior.</p><div class="meta"><span>R.03</span><span>retained</span></div></div>
+        <div class="svc"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M4 19 V6 H20 V19 Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 16 V12 M11 16 V10 M14 16 V13 M17 16 V8" stroke="currentColor" stroke-width="1.8"/></svg></div><h4>Cloud Cost Optimization</h4><p>30–60% reduction across 5 clouds. RI/SP planning, right-sizing, FinOps cadence.</p><div class="meta"><span>R.04</span><span>2 quarters</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CASES ───────────────────────────────────────────────────────── -->
+<section id="cases">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">Customer outcomes</span>
+      <h2>Numbers. Not narratives.</h2>
+      <p class="sec-lede">Three engagements, three measurable outcomes — delivered alongside the customer's platform team, not as a black-box rewrite.</p>
+    </div>
+    <div class="cases">
+      <article class="case">
+        <div class="chart">
+          <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+            <defs><linearGradient id="cv1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#635BFF" stop-opacity=".25"/><stop offset="1" stop-color="#635BFF" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="#e6ebf1" stroke-width="1">
+              <line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="120" x2="400" y2="120"/>
+            </g>
+            <path d="M0,30 L50,40 L100,55 L150,72 L200,100 L250,118 L300,134 L350,146 L400,150 L400,160 L0,160 Z" fill="url(#cv1)"/>
+            <path d="M0,30 L50,40 L100,55 L150,72 L200,100 L250,118 L300,134 L350,146 L400,150" stroke="#635BFF" stroke-width="2" fill="none"/>
+            <g fill="#635BFF"><circle cx="0" cy="30" r="3"/><circle cx="200" cy="100" r="3"/><circle cx="400" cy="150" r="3"/></g>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="tag">Retail · 2 quarters</span>
+          <div class="stat">−64<span>%</span></div>
+          <h4>AWS spend reduction</h4>
+          <p>RI/SP refactor, right-sizing, S3 lifecycle, and an SP commit model the FinOps team owned afterwards.</p>
+        </div>
+      </article>
+      <article class="case">
+        <div class="chart">
+          <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+            <g stroke="#e6ebf1" stroke-width="1">
+              <line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="120" x2="400" y2="120"/>
+            </g>
+            <g fill="#00d4b5">
+              <rect x="20" y="76" width="22" height="80"/>
+              <rect x="60" y="66" width="22" height="90"/>
+              <rect x="100" y="54" width="22" height="102"/>
+              <rect x="140" y="40" width="22" height="116"/>
+              <rect x="180" y="36" width="22" height="120"/>
+              <rect x="220" y="28" width="22" height="128"/>
+              <rect x="260" y="24" width="22" height="132"/>
+              <rect x="300" y="22" width="22" height="134"/>
+              <rect x="340" y="20" width="22" height="136"/>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="tag">Healthcare · HIPAA</span>
+          <div class="stat">99.99<span>%</span></div>
+          <h4>Sustained uptime</h4>
+          <p>CI/CD overhaul with progressive delivery, k8s policy gates, and HIPAA-aware audit logging.</p>
+        </div>
+      </article>
+      <article class="case">
+        <div class="chart">
+          <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+            <defs><linearGradient id="cv3" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0073e6" stop-opacity=".25"/><stop offset="1" stop-color="#0073e6" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="#e6ebf1" stroke-width="1">
+              <line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="120" x2="400" y2="120"/>
+            </g>
+            <path d="M0,130 C 80,130 100,120 150,100 S 250,60 320,30 L400,18 L400,160 L0,160 Z" fill="url(#cv3)"/>
+            <path d="M0,130 C 80,130 100,120 150,100 S 250,60 320,30 L400,18" stroke="#0073e6" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="tag">GreenTech · IoT scale</span>
+          <div class="stat">4×<span>&nbsp;deploys</span></div>
+          <h4>Deployment frequency</h4>
+          <p>From bi-weekly to multiple daily, with golden-path templates and FinOps guardrails.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── TOOLS ───────────────────────────────────────────────────────── -->
+<section id="tools">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">Open source</span>
+      <h2>We ship what we use.</h2>
+      <p class="sec-lede">200+ Terraform modules, GitHub-shared workflows, Octoboard (OSS dashboard), and Smurf — our container CLI. 1.2k+ GitHub stars.</p>
+    </div>
+    <div class="tools">
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><rect x="3" y="4" width="18" height="16" rx="1.6" stroke="currentColor" stroke-width="1.8"/><path d="M3 9 H21 M7 14 H10 M7 17 H14" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="15" r="1.8" fill="currentColor"/></svg></div><h4>Octoboard</h4><p>Free, OSS GitHub dashboards for engineering leaders.</p><span class="pill">OSS · MIT</span></div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><polygon points="4,19 12,5 20,19" stroke="currentColor" stroke-width="1.8" fill="none"/><polyline points="8,19 12,12 16,19" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></div><h4>Terraform Modules</h4><p>200+ production-grade modules for networking, EKS, observability, security.</p><span class="pill">v2026 · maintained</span></div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="7" cy="7" r="2.4" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.4" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M7 10 V14 M17 10 V14 M9 7 H15" stroke="currentColor" stroke-width="1.6"/></svg></div><h4>GitHub Workflows</h4><p>Reusable, opinionated CI/CD building blocks. Drop-in for any repo.</p><span class="pill">composable</span></div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><rect x="3" y="6" width="18" height="12" stroke="currentColor" stroke-width="1.8"/><polyline points="7,10 10,13 7,16" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="13" y1="16" x2="17" y2="16" stroke="currentColor" stroke-width="1.8"/></svg></div><h4>Smurf CLI</h4><p>Container build/scan/sign for AWS, Azure &amp; GCP. Audit-ready.</p><span class="pill">cli · go</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── INDUSTRIES ──────────────────────────────────────────────────── -->
+<section id="industries">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">Industries</span>
+      <h2>Built for regulated, scaled enterprises.</h2>
+      <p class="sec-lede">Four industries where uptime, audit, and cost discipline are not optional — and the trade-offs between them are the actual work.</p>
+    </div>
+    <div class="ind-grid">
+      <div class="ind"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 21 C 4 17, 2 9, 7 5 C 10 4, 12 6, 12 8 C 12 6, 14 4, 17 5 C 22 9, 20 17, 12 21 Z" stroke="currentColor" stroke-width="1.8"/></svg></div><h4>Healthcare</h4><p>HIPAA-compliant infrastructure with audit-grade logging and PHI isolation.</p><small>HIPAA · HITRUST</small></div>
+      <div class="ind"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><rect x="3" y="6" width="18" height="12" stroke="currentColor" stroke-width="1.8"/><path d="M3 10 H21 M7 14 H11" stroke="currentColor" stroke-width="1.6"/></svg></div><h4>Fintech</h4><p>PCI/SOC 2-ready platforms with strong tenancy and tamper-evident pipelines.</p><small>PCI · SOC 2</small></div>
+      <div class="ind"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M3 17 V11 L6 9 V6 H10 V9 H14 V6 H18 V9 L21 11 V17 Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M3 17 H21" stroke="currentColor" stroke-width="1.6"/></svg></div><h4>Retail</h4><p>Black-Friday-grade autoscaling, queue-driven order pipelines, cost-aware burst.</p><small>Peak ready</small></div>
+      <div class="ind"><div class="ico"><svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 3 C 8 9, 8 14, 12 21 C 16 14, 16 9, 12 3 Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 4 V20" stroke="currentColor" stroke-width="1.6"/></svg></div><h4>GreenTech</h4><p>IoT-scale ingest, FinOps for time-series, edge → cloud pipelines.</p><small>IoT · FinOps</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── QUOTES ──────────────────────────────────────────────────────── -->
+<section id="quotes">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">Customer voices</span>
+      <h2>Senior engineers, describing senior work.</h2>
+      <p class="sec-lede">Three quotes from engineering leaders we've shipped with. No marketing testimonials.</p>
+    </div>
+    <div class="quotes">
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"They moved like a senior team that already worked here. The PRs were small, well-argued, and we shipped the migration two quarters early."</p>
+        <div class="who"><div class="ph">RS</div><div><b>R. Singh</b><small>VP Engineering · Fintech</small></div></div>
+      </div>
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"The AI velocity is real — but it's the human review gate that let us put this into a HIPAA environment without losing sleep."</p>
+        <div class="who"><div class="ph">MJ</div><div><b>M. Joseph</b><small>Head of Platform · Healthtech</small></div></div>
+      </div>
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"Cost down, deploys up, on-call calm. That's the trifecta you're never supposed to get."</p>
+        <div class="who"><div class="ph">EK</div><div><b>E. Kowalski</b><small>Director of SRE · Retail</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ─────────────────────────────────────────────────────── -->
+<section id="process">
+  <div class="shell">
+    <div class="section-head">
+      <span class="kicker">How we engage</span>
+      <h2>Six steps. Every engagement.</h2>
+      <p class="sec-lede">Predictable shape, scoped to your reality. Each step has a deliverable you can hand to your board.</p>
+    </div>
+    <div class="process">
+      <div class="step"><div class="num">01</div><h4>Consultation</h4><p>30-minute call. We listen, ask the awkward questions, and decide if we should keep talking.</p></div>
+      <div class="step"><div class="num">02</div><h4>Assessment</h4><p>Two-week deep dive: cost, reliability, security, organisational maturity. One short report.</p></div>
+      <div class="step"><div class="num">03</div><h4>Roadmap</h4><p>Sequenced 12-week plan with effort, risk and explicit trade-offs.</p></div>
+      <div class="step"><div class="num">04</div><h4>Execution</h4><p>Senior engineers paired with AI velocity. Weekly demos — never a "big reveal".</p></div>
+      <div class="step"><div class="num">05</div><h4>Knowledge transfer</h4><p>Runbooks, pairing sessions, recorded architecture walkthroughs. Your team owns it.</p></div>
+      <div class="step"><div class="num">06</div><h4>Ongoing partnership</h4><p>Optional retained engagement — 24×7 SRE, FinOps cadence, quarterly review.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ───────────────────────────────────────────────────── -->
+<section id="final" class="final">
+  <div class="shell">
+    <div class="final-card">
+      <span class="eyebrow" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.85)"><i></i>Talk to a senior engineer, not a salesperson</span>
+      <h2>Ready to ship <span class="grad">infrastructure your team trusts?</span></h2>
+      <p class="sec-lede">A 30-minute call. No deck, no sales pitch — a senior engineer who'll tell you whether we're the right team for what you're trying to do.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:hello@clouddrove.com">Talk to sales</a>
+        <a class="btn btn-ghost" href="#cases">See customer outcomes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────── -->
+<footer>
+  <div class="shell">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 32 32" fill="none">
+            <defs><linearGradient id="lg2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#635BFF"/><stop offset="1" stop-color="#00d4b5"/></linearGradient></defs>
+            <rect x="2" y="2" width="28" height="28" rx="7" fill="url(#lg2)"/>
+            <path d="M9 17 L14 22 L23 11" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <b>CloudDrove</b>
+        </a>
+        <p style="color:var(--ink-2);max-width:36ch;margin-top:14px;font-size:14.5px">AI-driven DevOps. Senior engineers in the loop. Privacy-first, no cookies.</p>
+      </div>
+      <div><h5>Platform</h5><ul><li><a href="#services">Assess</a></li><li><a href="#services">Build</a></li><li><a href="#services">Run</a></li><li><a href="#tools">Open source</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#cases">Customers</a></li><li><a href="#quotes">Voices</a></li><li><a href="#process">Process</a></li><li><a href="../">All redesigns</a></li></ul></div>
+      <div><h5>Offices</h5><ul><li>Canada · HQ</li><li>India</li><li>Ukraine</li><li>UAE</li></ul></div>
+    </div>
+    <div class="copy">
+      <span>© 2026 CloudDrove · v6 Stripe-grade</span>
+      <span><a href="../">← Gallery</a> · <a href="#top">Top ↑</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
